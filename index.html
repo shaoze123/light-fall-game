@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光柱降临 — 修仙误会互动小说</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0a0f; color:#d4c9a8; font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", serif; min-height:100vh; display:flex; justify-content:center; }
+#app { max-width:720px; width:100%; padding:24px 20px; display:flex; flex-direction:column; min-height:100vh; }
+.title-screen { text-align:center; padding:80px 0 40px; }
+.title-screen h1 { font-size:2.2em; color:#c9a84c; letter-spacing:6px; margin-bottom:12px; text-shadow:0 0 30px rgba(201,168,76,.2); }
+.title-screen .sub { color:#8a7f6a; font-size:.95em; margin-bottom:40px; }
+.title-screen .start-btn { background:linear-gradient(135deg,#c9a84c,#8a6e2b); color:#0a0a0f; border:none; padding:14px 48px; font-size:1.2em; border-radius:4px; cursor:pointer; font-family:inherit; letter-spacing:2px; transition:.3s; }
+.title-screen .start-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,.3); }
+.novel-text { line-height:2; font-size:1.05em; letter-spacing:.5px; }
+.novel-text .highlight { color:#c9a84c; }
+.novel-text .danger { color:#c94c4c; }
+.novel-text .subtle { color:#8a7f6a; font-size:.9em; }
+.choices { margin-top:28px; display:flex; flex-direction:column; gap:10px; }
+.choice-btn { background:rgba(201,168,76,.08); border:1px solid rgba(201,168,76,.25); color:#d4c9a8; padding:14px 20px; font-size:1em; border-radius:4px; cursor:pointer; font-family:inherit; text-align:left; transition:.3s; letter-spacing:.5px; }
+.choice-btn:hover { background:rgba(201,168,76,.18); border-color:#c9a84c; transform:translateX(4px); }
+.choice-btn .label { color:#c9a84c; font-weight:bold; margin-right:8px; }
+.stats-bar { display:flex; gap:16px; padding:12px 16px; background:rgba(201,168,76,.05); border-radius:4px; margin-bottom:20px; font-size:.85em; border:1px solid rgba(201,168,76,.1); }
+.stats-bar .stat { color:#8a7f6a; }
+.stats-bar .stat span { color:#d4c9a8; }
+.separator { border:none; border-top:1px solid rgba(201,168,76,.1); margin:20px 0; }
+.footer { margin-top:auto; text-align:center; padding:30px 0 10px; color:#4a4a3a; font-size:.8em; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation:fadeIn .5s ease forwards; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.typing { display:inline; }
+.typing::after { content:"▊"; animation:pulse 1s infinite; color:#c9a84c; }
+@media(max-width:480px){ .title-screen h1{font-size:1.6em} .novel-text{font-size:.95em} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== 游戏数据 =====
+const story = {
+  // ---- 状态 ----
+  stats: { 威望: 0, 猜疑: 30, 伤势: 20 },
+  flag: { 拿了妖丹: true, 知道玄霄: false, 知道太一: false, 知道归藏: false, 见过凌: false },
+
+  // ---- 节点 ----
+  nodes: {
+    // ========== 片头 ==========
+    title: {
+      render() { return `
+        <div class="title-screen fade-in">
+          <h1>光 柱 降 临</h1>
+          <p class="sub">—— 修仙误会互动小说 ——<br>根据少泽同名小说改编</p>
+          <button class="start-btn" onclick="go('wake')">开 始</button>
+        </div>
+      `;}
+    },
+
+    // ========== 苏醒 ==========
+    wake: {
+      render() { return `
+        <div class="stats-bar fade-in">
+          <div class="stat">威望 <span id="sw">${S('威望')}</span></div>
+          <div class="stat">猜疑 <span id="sc">${S('猜疑')}</span></div>
+          <div class="stat">伤势 <span id="ssh">${S('伤势')}</span></div>
+        </div>
+        <div class="novel-text fade-in">
+          <p>腥甜味先钻进鼻腔，把人硬生生呛醒。</p>
+          <p>喉咙里像塞着一把热沙，吸进来的每一口气都带着铁锈味；耳朵嗡嗡作响，仿佛有人把鼓槌按在脑仁上敲。</p>
+          <p>想翻身，背下却不是床垫。冷硬的触感硌着脊骨，疼意一寸寸往上爬。</p>
+          <p>眼皮掀开一线，刺目的白光从上方压下来。风声乱作一团，衣袍翻飞的猎猎声撞在一起，夹着一声让人牙根发酸的低吼——像从地底拱出来。</p>
+          <p>脑子里只剩一句：<span class="subtle">这梦也太真了。</span></p>
+          <p>下一瞬，白光猛地一沉。</p>
+          <p class="highlight">轰——</p>
+          <p>像天塌下来。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('see')"><span class="label">→</span> 挣扎着睁开眼</button>
+        </div>
+      `;}
+    },
+
+    // ========== 第一眼 ==========
+    see: {
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>热浪卷过来，把周宁胸口那口气直接挤没。他张口想喊，声音却卡在喉咙里，只剩一阵干呛。</p>
+          <p>不是梦。梦里不会有这么呛的血腥，也不会有热浪把肺里那口气挤得干干净净。</p>
+          <p>等他终于喘上来，眼前的白光开始散。视线一点点清楚，周宁先看见的是一双双靴子。</p>
+          <p>黑的、青的、缀着银纹的、踩着尘土也不沾的。再往上，是一圈人。</p>
+          <p>他们身上的衣袍样式各不相同，袖口衣摆都压着纹。有人背剑，有人抱炉，还有人手边悬着阵旗。</p>
+          <p>一圈人站得死紧，像只要他动一下，就会一起扑上来。</p>
+          <p>那些目光落在他身上，<span class="subtle">不像看人。</span></p>
+          <p>目光一层层压下来，几只握着兵器的手却没松——像在等他先开口。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('look_down')"><span class="label">→</span> 低头看自己</button>
+        </div>
+      `;}
+    },
+
+    // ========== 低头看 ==========
+    look_down: {
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁这才意识到自己坐着。坐在一团温热又黏腻的东西上。</p>
+          <p>他僵着脖子往下看。</p>
+          <p><span class="highlight">鳞。</span></p>
+          <p>灰黑色的鳞片一层叠一层，像甲一样硬，鳞缝里还在往外渗血，热得烫人。</p>
+          <p>而他的手里——不知什么时候，攥着一颗东西。圆的，硬的，凉得像刚从冰水里捞出来。里面有暗红的纹路，在散去的光里一闪一闪。</p>
+          <p class="subtle">妖丹？</p>
+          <p>那两个字一落进耳朵里，周宁头皮都麻了。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('hold_still')"><span class="label">→</span> 不动声色，继续观察</button>
+        </div>
+      `;}
+    },
+
+    // ========== 按兵不动 ==========
+    hold_still: {
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>脑子里只有一个念头：<span class="highlight">别动。</span></p>
+          <p>手指哪怕抖一下，都能换来一圈杀意。</p>
+          <p>他强迫自己把呼吸压住，慢慢抬起眼。</p>
+          <p>这一抬眼，他看见更远处的东西——一条巨大的妖兽尸体横在地上，头颅歪着，獠牙外翻，胸口被轰出一个焦黑的窟窿，窟窿边缘还冒着淡淡的烟。</p>
+          <p>周围的地面裂开，像被雷劈过。</p>
+          <p>而那一圈人——衣袍上沾着血，手里握着剑、炉、阵旗一样的东西，呼吸都不稳。他们像刚从死里爬出来。</p>
+          <p>可他们看周宁的眼神，却比看那头妖兽还谨慎。</p>
+          <p>周宁后背一阵发凉。<span class="subtle">他们不是在防个陌生人。他们防的，就是刚才出手弄死这东西的人。</span></p>
+          <p>而现在，坐在这儿的偏偏是他。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('first_move')"><span class="label">→</span> 硬撑，决不能露怯</button>
+        </div>
+      `;}
+    },
+
+    // ========== 第一次应对 ==========
+    first_move: {
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁甚至能感觉到，有几道视线在他手里的妖丹上停得太久。</p>
+          <p>有人是真怕，眼神都发虚了。也有人盯着他不放，像是怕里还夹着猜，偏又不敢先开口。</p>
+          <p>但没有一个人敢往前一步。那种"怕"像压在空气里，连风都绕开他。</p>
+          <p>他嘴唇动了动，没敢先说话。话越多，破绽越多。他现在只能硬撑着。</p>
+          <p>只要这帮人还没看透他，谁都不敢先动。</p>
+          <p>周宁把妖丹在掌心里轻轻一转，指腹擦过那条暗红纹路，像是不经意。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('stand_up')"><span class="label">A.</span> 慢慢站起来，保持高深莫测</button>
+          <button class="choice-btn" onclick="go('speak_first')"><span class="label">B.</span> 主动开口，试探对方</button>
+        </div>
+      `;}
+    },
+
+    // ========== 站起来 ==========
+    stand_up: {
+      mod() { M('威望',10); M('猜疑',-5); },
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>他站得很慢，不急不忙。越是这样，四周越没人敢催。</p>
+          <p>人群里有人下意识后退了半步。也有人抱拳，手势僵得很。</p>
+          <p>他把目光扫过那几面旗。旁边压低的声音断断续续钻进耳朵。</p>
+          <p><span class="subtle">"玄霄剑宗……"</span></p>
+          <p><span class="subtle">"太一丹谷……"</span></p>
+          <p><span class="subtle">"归藏阵宫……"</span></p>
+          <p>他听见一个声音低低道：<span class="subtle">"三位化神都在……他还敢这样站着。"</span></p>
+          <p>另一个声音接得更轻：<span class="subtle">"看不透。"</span></p>
+          <p><span class="subtle">"像凡人。"</span></p>
+          <p><span class="subtle">"凡人能一道光镇杀玄鳞蛟？"</span></p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('linger_zhou')"><span class="label">→</span> 心里发寒，但面上保持平静</button>
+        </div>
+      `;}
+    },
+
+    // ========== 主动开口 ==========
+    speak_first: {
+      mod() { M('猜疑',10); M('伤势',5); },
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁清了清嗓子。</p>
+          <p>"那个……"</p>
+          <p>两个字一出口，四周的空气都凝了一下。他看见有人握剑的手紧了三分，有人脸色都白了。</p>
+          <p><span class="subtle">"他要出手了——"</span></p>
+          <p>周宁赶紧把后面的话咽回去。</p>
+          <p class="subtle">完了，说多错多。</p>
+          <p>他只能硬着头皮，慢慢从那具尸体上站起来，动作放得极缓，每一步都像踩在刀尖上。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('linger_zhou')"><span class="label">→</span> 闭嘴，先看看情况</button>
+        </div>
+      `;}
+    },
+
+    // ========== 僵持 ==========
+    linger_zhou: {
+      mod() { F('见过凌',true); },
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁心里发寒，面上却逼着自己平静。</p>
+          <p>他抬起手，掌心朝内，把妖丹收回袖中。这一收，人群里几道呼吸同时松了半拍。</p>
+          <p>他抓住这个缝隙，开口。声音很哑，但他故意放得慢。</p>
+          <p class="highlight">"到此为止。"</p>
+          <p>话音一落，四下忽然静了一下。连那几道一直压过来的气息，都跟着松了半分。场中静得只剩血滴落在泥里的声响。</p>
+          <p>过了片刻，一个身影从人群后方走出。</p>
+          <p>那人没穿甲，也没握剑，只是袖子很宽，衣摆干净得不合时宜。他走得不快，却让所有人自动让开路。</p>
+          <p>他停在三步外，抬眼看过来。那一眼落下来，像把周宁从头到脚刮了一遍，后颈瞬间起了一层冷汗。</p>
+          <p>周宁背脊一紧，指尖在袖里掐住掌心，疼意把那点慌压住。</p>
+          <p>那人却先抱拳，礼数周全。</p>
+          <p><span class="highlight">"玄霄剑宗，凌照尘。敢问前辈……可否留名？"</span></p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('name_route')"><span class="label">A.</span> "路过。"—— 含糊带过</button>
+          <button class="choice-btn" onclick="go('name_stern')"><span class="label">B.</span> 沉默不语，只用眼神回应</button>
+          <button class="choice-btn" onclick="go('name_real')"><span class="label">C.</span> 报真名——反正没人认识</button>
+        </div>
+      `;}
+    },
+
+    // ========== 回答：路过 ==========
+    name_route: {
+      mod() { M('威望',15); M('猜疑',-10); F('知道玄霄',true); },
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁喉咙一涩。留名？他哪有什么名能在这种场合用。</p>
+          <p>他脑子转得飞快，只挤出一句模棱两可的：</p>
+          <p class="highlight">"路过。"</p>
+          <p>又顿了顿，补上一句更稳的：</p>
+          <p><span class="highlight">"别问太多。"</span></p>
+          <p>凌照尘的眉梢动了一下，竟没恼，反而微微侧身。</p>
+          <p><span class="subtle">"前辈若不嫌弃，可随我等暂避此地。"</span></p>
+          <p>另一侧，有人也上前一步。衣袍上绣着丹炉的老者拱手：<span class="subtle">"太一丹谷宁阙。此地血气重，前辈身上也沾了煞气，回去洗一洗更稳当。"</span></p>
+          <p>又有人冷声开口：<span class="subtle">"归藏阵宫陆归藏。阵未撤，外面还有散妖。前辈若要走，我宫可开路。"</span></p>
+          <p class="subtle">三句话。话说得客气，人却已经站开了。前后左右都有人，看着不显眼，路其实已经堵死。</p>
+          <p>周宁听懂了。但他没得选。他要活命。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('follow')"><span class="label">→</span> 点了点头，压住袖口："带路。"</button>
+        </div>
+      `;}
+    },
+
+    // ========== 回答：沉默 ==========
+    name_stern: {
+      mod() { M('威望',20); M('猜疑',-5); },
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁没说话。</p>
+          <p>他只是看着凌照尘，目光不避不闪。其实是因为脑子一片空白，不知道说什么。</p>
+          <p>但这个沉默在别人眼里，显然有另一层意思。</p>
+          <p>凌照尘等了三个呼吸，没有等到回答，眉梢反而微微一压——那是面对真正深不可测之人时，才会有的慎重。</p>
+          <p><span class="subtle">"是在下冒昧了。"</span></p>
+          <p>他侧身，让开一条路。</p>
+          <p><span class="subtle">"前辈若不嫌弃，可随我等暂避此地。血气重，恐有散妖闻腥而来。"</span></p>
+          <p>两侧的人自动分开一条通道。周宁面上不动，心里却暗暗松了口气——赌对了。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('follow')"><span class="label">→</span> 抬步跟上</button>
+        </div>
+      `;}
+    },
+
+    // ========== 回答：报真名 ==========
+    name_real: {
+      mod() { M('威望',-10); M('猜疑',20); M('伤势',10); },
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁一咬牙。</p>
+          <p><span class="highlight">"周宁。"</span></p>
+          <p>两个字一出，他没觉得有什么问题——这本来就是他的名字。</p>
+          <p>但凌照尘的眉梢却微微一动。周围一片死寂，有人交换了一个眼神。</p>
+          <p class="subtle">"周……宁？这名字从未听过。"</p>
+          <p>"能一道光镇杀玄鳞蛟的人，怎会毫无名气？"</p>
+          <p>"难道是隐世……？"</p>
+          <p>窃窃私语像潮水一样漫开。周宁心里咯噔一下——好像说错话了。</p>
+          <p>凌照尘沉默片刻，反而抱拳更深了：<span class="subtle">"原来是隐世高人。是在下眼拙了。"</span></p>
+          <p>周宁：<span class="subtle">？？？</span></p>
+          <p>这也行？</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('follow')"><span class="label">→</span> 保持镇定，跟上他们</button>
+        </div>
+      `;}
+    },
+
+    // ========== 跟随 ==========
+    follow: {
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>他点了点头，没说谢。这时候要是道谢，劲儿就先泄了。</p>
+          <p>他只把袖口压紧，像把那颗妖丹也压住。</p>
+          <p class="highlight">"带路。"</p>
+          <p>周宁刚吐出两个字，身后那具玄鳞蛟尸体忽然"咔"地响了一声——像骨头在自己合拢。</p>
+          <p>场中数十道目光同时一变。周宁也跟着一顿。</p>
+          <p>下一瞬，他听见有人倒吸冷气。</p>
+          <p><span class="danger">"它……没死透？"</span></p>
+          <p>一声低沉的嘶吼从背后响起，热息喷在他后颈上。周宁全身的汗毛都炸了。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="choices fade-in">
+          <button class="choice-btn" onclick="go('ending1')"><span class="label">A.</span> 转身硬扛——赌它只是最后一口气</button>
+          <button class="choice-btn" onclick="go('ending2')"><span class="label">B.</span> 把妖丹举起来——用这玩意儿震慑它</button>
+          <button class="choice-btn" onclick="go('ending3')"><span class="label">C.</span> 一动不动——赌所有人会出手救"前辈"</button>
+        </div>
+      `;}
+    },
+
+    // ========== 结局1：硬扛 ==========
+    ending1: {
+      mod() { M('威望',15); M('伤势',30); },
+      ending: true,
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁猛地转身。</p>
+          <p>他不知道自己哪来的胆子——也许是知道跑也跑不掉。他直直盯着那头重新抬起头的妖兽，把心一横，眼神竟然真的没有露出一丝怯意。</p>
+          <p>那只玄鳞蛟残躯颤了颤，竟被他这一眼盯得僵住了。</p>
+          <p>身后有人颤声道：<span class="subtle">"他……他连眉头都没皱一下！"</span></p>
+          <p class="subtle">"这是什么境界的定力……"</p>
+          <p>凌照尘的声音从后方传来，带着一丝真正的敬服：<span class="subtle">"前辈好胆色。不过，这一剑——还是让在下来吧。"</span></p>
+          <p>剑光掠过周宁肩侧，一剑贯穿妖兽残颅。</p>
+          <p>玄鳞蛟彻底倒下，尘埃落定。周宁站在原地，双腿其实已经在发抖，但在所有人眼里——那是高手收势前的余韵。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="novel-text fade-in" style="text-align:center;padding:20px 0;">
+          <p class="highlight" style="font-size:1.4em;">— 第一回·完 —</p>
+          <p class="subtle" style="margin-top:12px;">威望 +15 · 伤势 +30</p>
+          <p class="subtle">江湖从此多了一个"连玄鳞蛟都不放在眼里"的传说。</p>
+          <button class="start-btn" onclick="restart()" style="margin-top:24px;font-size:1em;padding:10px32px;">重新开始</button>
+        </div>
+      `;}
+    },
+
+    // ========== 结局2：举妖丹 ==========
+    ending2: {
+      mod() { M('威望',25); M('猜疑',-15); },
+      ending: true,
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁来不及多想，一把将那枚妖丹举到身前。</p>
+          <p>他其实只是想用这东西当个盾牌——但妖丹离鞘的瞬间，暗红色的纹路骤然亮起，一股无形的威压以他为中心炸开。</p>
+          <p>那头玄鳞蛟残躯被这股气息一压，竟"呜"地一声伏了下去，再不敢动弹。</p>
+          <p>四周一片死寂。</p>
+          <p>过了很久，才有人喃喃道：<span class="subtle">"他……他炼化了玄鳞蛟的妖丹？这么短的时间？"</span></p>
+          <p class="subtle">"不可能……就算是化神境也没有这么快……"</p>
+          <p>凌照尘深深地看了周宁一眼，缓缓躬身：<span class="subtle">"前辈手段，在下服了。"</span></p>
+          <p>周宁默默把妖丹收回去，心里只有一个念头：<span class="subtle">这玩意儿刚才是不是自己亮了？</span></p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="novel-text fade-in" style="text-align:center;padding:20px 0;">
+          <p class="highlight" style="font-size:1.4em;">— 第一回·完 —</p>
+          <p class="subtle" style="margin-top:12px;">威望 +25 · 猜疑 -15</p>
+          <p class="subtle">"炼化妖丹"的传说将传遍三宗。</p>
+          <button class="start-btn" onclick="restart()" style="margin-top:24px;font-size:1em;padding:10px32px;">重新开始</button>
+        </div>
+      `;}
+    },
+
+    // ========== 结局3：不动 ==========
+    ending3: {
+      mod() { M('威望',30); M('伤势',5); },
+      ending: true,
+      render() { return `
+        <div class="stats-bar fade-in">${statsBar()}</div>
+        <div class="novel-text fade-in">
+          <p>周宁没动。</p>
+          <p>不是不想动——是腿已经僵了。但他站得笔直，目光平视前方，连呼吸都没有乱半分。</p>
+          <p>实际上他已经吓得失去了对外界的反应能力。</p>
+          <p>但别人不知道。</p>
+          <p>在所有人眼里，这位神秘高人在妖兽暴起的瞬间，连眼皮都没眨一下——那是何等的自信与从容。</p>
+          <p>凌照尘第一个反应过来，低喝一声：</p>
+          <p class="highlight">"护住前辈！"</p>
+          <p>三道身影同时掠出。一剑、一丹、一阵，三人配合默契，瞬息之间将妖兽残躯彻底镇压。</p>
+          <p>尘埃散尽，凌照尘回身抱拳：<span class="subtle">"让前辈受惊了。"</span></p>
+          <p>周宁缓缓点头，声音平静得像在说今天天气不错：</p>
+          <p class="highlight">"无妨。你们出手，也算及时。"</p>
+          <p>实际上他嗓子到现在还是哑的，能说出四个字已经用尽了全部力气。</p>
+          <p>但凌照尘却分明在这句平淡的话里听出了一丝……赞许？</p>
+          <p>他不由挺直了腰背，仿佛得了什么了不得的认可。</p>
+        </div>
+        <hr class="separator fade-in">
+        <div class="novel-text fade-in" style="text-align:center;padding:20px 0;">
+          <p class="highlight" style="font-size:1.4em;">— 第一回·完 —</p>
+          <p class="subtle" style="margin-top:12px;">威望 +30 · 猜疑 不变</p>
+          <p class="subtle">不动声色，才是最高深莫测的姿态。</p>
+          <button class="start-btn" onclick="restart()" style="margin-top:24px;font-size:1em;padding:10px32px;">重新开始</button>
+        </div>
+      `;}
+    }
+  }
+};
+
+// ===== 引擎 =====
+let state = JSON.parse(JSON.stringify(story));
+
+function S(k) { return state.stats[k] ?? 0; }
+function F(k) { return state.flag[k] ?? false; }
+function M(k, v) { state.stats[k] = (state.stats[k] ?? 0) + v; }
+function modNode(n) { if(story.nodes[n]?.mod) story.nodes[n].mod(); }
+
+function statsBar() {
+  return `威望 <span id="sw">${S('威望')}</span> · 猜疑 <span id="sc">${S('猜疑')}</span> · 伤势 <span id="ssh">${S('伤势')}</span>`;
+}
+
+function go(node) {
+  const n = story.nodes[node];
+  if(!n) return;
+  if(n.mod) n.mod();
+  document.getElementById('app').innerHTML = n.render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart() {
+  state = JSON.parse(JSON.stringify(story));
+  // 重置所有flag
+  for(const k in state.flag) state.flag[k] = false;
+  for(const k in story.flag) state.flag[k] = story.flag[k];
+  document.getElementById('app').innerHTML = story.nodes.title.render();
+}
+
+// ===== 启动 =====
+document.getElementById('app').innerHTML = story.nodes.title.render();
+</script>
+</body>
+</html>
